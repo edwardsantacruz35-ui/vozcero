@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070a12" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="VozCero" />
+  <meta name="description" content="Transcriptor de notas de voz y audios 100% gratis y privado en tu celular o PC. Sin servidores ni límites." />
+  <title>VozCero — Transcriptor 0 Tokens (Web & Móvil)</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot">V0</div>
+      <div>
+        <div class="brand-row">
+          <h1>VozCero</h1>
+          <span class="badge-gold">0 TOKENS</span>
+        </div>
+        <div class="subtext">100% privado en tu dispositivo · Móvil & PC</div>
+      </div>
+    </div>
+
+    <div class="controls top-controls">
+      <select id="modelSelect" title="Modelo Whisper" aria-label="Modelo Whisper">
+        <option value="tiny">Tiny · Rápido móvil (~45 MB)</option>
+        <option value="base">Base · Equilibrado (~75 MB)</option>
+        <option value="small">Small · Alta precisión (~250 MB)</option>
+      </select>
+
+      <select id="langSelect" title="Idioma del audio" aria-label="Idioma del audio">
+        <option value="es" selected>Español</option>
+        <option value="auto">Auto</option>
+        <option value="en">Inglés</option>
+        <option value="pt">Portugués</option>
+        <option value="fr">Francés</option>
+      </select>
+
+      <div id="statusPill" class="status-pill">
+        <span class="status-dot"></span>
+        <span id="statusText">Listo</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="stack">
+      <!-- Input Card: Upload + Record -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Transcribir audio o nota de voz</div>
+            <div class="subtext">Tu audio nunca sale de tu teléfono o PC</div>
+          </div>
+        </div>
+
+        <!-- Record Button (Mobile Friendly) -->
+        <button id="recordBtn" class="record-btn" type="button">
+          <span class="record-icon" id="recordIcon">🎙️</span>
+          <span class="record-label" id="recordLabel">Grabar nota de voz</span>
+          <span class="record-timer" id="recordTimer"></span>
+        </button>
+
+        <!-- Dropzone / File Picker -->
+        <div id="dropzone" class="dropzone" role="button" tabindex="0">
+          <div class="drop-icon">📂</div>
+          <div class="drop-title">Toca para elegir audios o arrastra aquí</div>
+          <div class="subtext">WhatsApp (.ogg, .opus), .mp3, .m4a, .wav, .mp4, .webm</div>
+          <input
+            type="file"
+            id="fileInput"
+            multiple
+            accept="audio/*,video/*,.ogg,.opus,.m4a,.mp3,.wav,.mp4,.webm,.aac,.flac"
+            hidden
+          />
+        </div>
+
+        <!-- Progress Bar (Model Download & Transcription) -->
+        <div id="progressWrap" class="progress-wrap hidden">
+          <div class="progress-meta">
+            <span id="progressLabel">Preparando modelo Whisper...</span>
+            <span id="progressPct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="progressBar" class="progress-bar"></div>
+          </div>
+          <div id="progressSub" class="subtext">La primera vez descarga el modelo y queda guardado en caché (funciona incluso sin internet).</div>
+        </div>
+
+        <!-- Queue indicator -->
+        <div id="queueWrap" class="queue-wrap hidden">
+          <div class="subtext" id="queueText">En cola: 0 archivos</div>
+        </div>
+      </div>
+
+      <!-- Tips / Install PWA Card -->
+      <div class="card compact-card">
+        <div class="privacy-row">
+          <span class="privacy-badge">🔒 Privacidad total</span>
+          <span class="subtext">Sin servidores · Sin cuentas · Funciona offline</span>
+        </div>
+        <button id="installBtn" class="btn btn-ghost hidden" type="button" style="width:100%;">
+          📲 Instalar VozCero como App en tu teléfono
+        </button>
+      </div>
+    </section>
+
+    <section class="stack">
+      <!-- Active Transcript Card -->
+      <div class="card">
+        <div class="card-header wrap-header">
+          <div class="header-text">
+            <div id="activeTitle" class="card-title">Tu transcripción aparecerá aquí</div>
+            <div id="activeMeta" class="subtext">Graba o selecciona un audio para comenzar.</div>
+          </div>
+          <div class="action-bar">
+            <button id="toggleTimestampsBtn" class="btn btn-ghost" type="button">Tiempos: OFF</button>
+            <button id="copyBtn" class="btn" type="button">Copiar</button>
+            <button id="shareBtn" class="btn btn-gold hidden" type="button">Compartir</button>
+            <button id="dlTxtBtn" class="btn btn-ghost" type="button">.TXT</button>
+            <button id="dlSrtBtn" class="btn btn-grana" type="button">.SRT</button>
+          </div>
+        </div>
+        <div id="resultBox" class="result-box">Aún no hay una transcripción seleccionada.</div>
+      </div>
+
+      <!-- Private Local History Card -->
+      <div class="card">
+        <div class="card-header wrap-header">
+          <div>
+            <div class="card-title">Tu historial privado</div>
+            <div class="subtext">Guardado solo en este navegador</div>
+          </div>
+          <div class="history-tools">
+            <input type="search" id="searchInput" placeholder="Buscar texto o archivo..." />
+            <button id="clearHistoryBtn" class="btn btn-ghost" type="button" title="Borrar todo el historial">Limpiar</button>
+          </div>
+        </div>
+        <div id="historyList" class="history-list">
+          <div class="subtext">Sin transcripciones todavía.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "VozCero — Transcriptor 0 Tokens",
+  "short_name": "VozCero",
+  "description": "Transcriptor de notas de voz y audios 100% privado en tu navegador. Funciona en móvil y PC sin servidor.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#070a12",
+  "theme_color": "#070a12",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
